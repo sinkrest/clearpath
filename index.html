@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClearPath — Aerospace Compliance Navigator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a1628;
+      --bg-surface: #111d32;
+      --bg-surface-hover: #162540;
+      --border: #1e3050;
+      --border-light: #263d5c;
+      --text: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #06b6d4;
+      --accent-dim: #0891b2;
+      --accent-bg: rgba(6, 182, 212, 0.1);
+      --critical: #ef4444;
+      --critical-bg: rgba(239, 68, 68, 0.1);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.1);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.1);
+      --radius: 8px;
+      --radius-sm: 6px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    header {
+      padding: 40px 0 32px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    .logo span { color: var(--accent); }
+
+    .tagline {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 400;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      background: var(--accent-bg);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* Form */
+    .form-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+
+    .form-card h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    input, select, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    select { cursor: pointer; }
+
+    /* Checkbox group */
+    .checkbox-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Toggle */
+    .toggle-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .toggle-wrapper.active {
+      border-color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    .toggle {
+      width: 40px;
+      height: 22px;
+      background: var(--border);
+      border-radius: 11px;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .toggle::after {
+      content: '';
+      width: 16px;
+      height: 16px;
+      background: var(--text-secondary);
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .toggle-wrapper.active .toggle { background: var(--warning); }
+    .toggle-wrapper.active .toggle::after { transform: translateX(18px); background: #fff; }
+
+    .toggle-label { font-size: 13px; color: var(--text-secondary); }
+    .toggle-wrapper.active .toggle-label { color: var(--warning); }
+
+    /* Submit button */
+    .submit-btn {
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      color: #0a1628;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .submit-btn:hover { background: #22d3ee; }
+    .submit-btn:active { transform: scale(0.99); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Loading */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 60px 0;
+    }
+
+    .loading.visible { display: block; }
+
+    .loading-bar {
+      width: 200px;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 0 auto 20px;
+      overflow: hidden;
+    }
+
+    .loading-bar-inner {
+      width: 40%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      animation: loadSlide 1.5s ease-in-out infinite;
+    }
+
+    @keyframes loadSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(350%); }
+    }
+
+    .loading-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* Error */
+    .error-box {
+      display: none;
+      background: var(--critical-bg);
+      border: 1px solid var(--critical);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: var(--critical);
+    }
+
+    .error-box.visible { display: block; }
+
+    /* Report */
+    #report { display: none; }
+    #report.visible { display: block; }
+
+    .report-actions {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .btn-outline {
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-accent {
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      color: #0a1628;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    /* Summary */
+    .summary-card {
+      background: var(--accent-bg);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 32px;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* Section */
+    .report-section {
+      margin-bottom: 32px;
+    }
+
+    .report-section h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 12px;
+    }
+
+    /* Regulatory stack cards */
+    .reg-grid { display: grid; gap: 12px; }
+
+    .reg-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .reg-card:hover { border-color: var(--border-light); }
+
+    .reg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .reg-name {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .reg-status {
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .reg-status.required { background: var(--critical-bg); color: var(--critical); }
+    .reg-status.recommended { background: var(--warning-bg); color: var(--warning); }
+    .reg-status.not-applicable { background: var(--bg); color: var(--text-dim); }
+
+    .reg-reason { font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; }
+
+    .reg-requirements {
+      display: none;
+      list-style: none;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+    }
+
+    .reg-card.expanded .reg-requirements { display: block; }
+
+    .reg-requirements li {
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 4px 0 4px 16px;
+      position: relative;
+    }
+
+    .reg-requirements li::before {
+      content: '';
+      width: 4px;
+      height: 4px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: absolute;
+      left: 0;
+      top: 11px;
+    }
+
+    /* NADCAP table */
+    .nadcap-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .nadcap-table th {
+      text-align: left;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nadcap-table td {
+      padding: 12px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .nadcap-table tr:last-child td { border-bottom: none; }
+
+    .nadcap-required {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .nadcap-required.yes { background: var(--critical-bg); color: var(--critical); }
+    .nadcap-required.no { background: var(--bg); color: var(--text-dim); }
+
+    .availability-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .availability-track {
+      width: 60px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .availability-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .availability-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* Export controls badge */
+    .export-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .export-badge.itar { background: var(--critical-bg); color: var(--critical); border: 1px solid var(--critical); }
+    .export-badge.ear-eccn { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning); }
+    .export-badge.ear99 { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+    .export-badge.undetermined { background: var(--bg); color: var(--text-dim); border: 1px solid var(--border); }
+
+    .export-details { font-size: 14px; color: var(--text-secondary); margin-bottom: 12px; }
+
+    .restrictions-list {
+      list-style: none;
+    }
+
+    .restrictions-list li {
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 6px 0 6px 20px;
+      position: relative;
+    }
+
+    .restrictions-list li::before {
+      content: '!';
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--warning);
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 14px;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--warning);
+      border-radius: 50%;
+    }
+
+    /* Checklist */
+    .checklist-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .checklist-table th {
+      text-align: left;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .checklist-table td {
+      padding: 12px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+
+    .checklist-table tr:last-child td { border-bottom: none; }
+
+    .priority-badge {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 8px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .priority-badge.critical { background: var(--critical-bg); color: var(--critical); }
+    .priority-badge.high { background: var(--warning-bg); color: var(--warning); }
+    .priority-badge.medium { background: var(--accent-bg); color: var(--accent); }
+
+    .category-tag {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    /* Risk flags */
+    .risk-card {
+      background: var(--bg-surface);
+      border-left: 3px solid;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+
+    .risk-card.high { border-left-color: var(--critical); background: var(--critical-bg); }
+    .risk-card.medium { border-left-color: var(--warning); background: var(--warning-bg); }
+    .risk-card.low { border-left-color: var(--accent); }
+
+    .risk-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .risk-severity {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 8px;
+      border-radius: 10px;
+      text-transform: uppercase;
+    }
+
+    .risk-severity.high { background: var(--critical-bg); color: var(--critical); }
+    .risk-severity.medium { background: var(--warning-bg); color: var(--warning); }
+    .risk-severity.low { background: var(--accent-bg); color: var(--accent); }
+
+    .risk-detail { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+
+    .risk-mitigation {
+      font-size: 12px;
+      color: var(--success);
+      font-family: 'JetBrains Mono', monospace;
+      padding: 8px 12px;
+      background: var(--success-bg);
+      border-radius: var(--radius-sm);
+    }
+
+    .risk-mitigation::before { content: 'Mitigation: '; font-weight: 600; }
+
+    /* Documentation package */
+    .doc-list { list-style: none; }
+
+    .doc-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-item:last-child { border-bottom: none; }
+
+    .doc-required-badge {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 8px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .doc-required-badge.required { background: var(--critical-bg); color: var(--critical); }
+    .doc-required-badge.conditional { background: var(--warning-bg); color: var(--warning); }
+
+    .doc-name { font-size: 14px; font-weight: 500; color: var(--text); }
+    .doc-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Supplier qualification */
+    .supplier-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .supplier-timeline {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 20px;
+    }
+
+    .supplier-timeline span {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      display: block;
+      margin-top: 4px;
+    }
+
+    .supplier-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .supplier-cols h4 {
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .supplier-cols ul { list-style: none; }
+
+    .supplier-cols li {
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 4px 0 4px 16px;
+      position: relative;
+    }
+
+    .supplier-cols li::before {
+      content: '';
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      position: absolute;
+      left: 0;
+      top: 12px;
+    }
+
+    .supplier-reqs li::before { background: var(--accent); }
+    .supplier-bottlenecks li::before { background: var(--warning); }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+
+    .footer-text {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .footer-text a { color: var(--accent); text-decoration: none; }
+
+    /* Print styles */
+    @media print {
+      body { background: #fff; color: #1a1a1a; }
+      .container { max-width: 100%; }
+      header { padding: 20px 0 16px; }
+      .badge, .report-actions, #form-section, .loading, footer { display: none !important; }
+      .form-card { display: none; }
+      #report { display: block !important; }
+      .summary-card { background: #f0f9ff; border-color: #0891b2; }
+      .reg-card { background: #f8fafc; border-color: #e2e8f0; }
+      .reg-card .reg-requirements { display: block !important; }
+      .risk-card { background: #fef2f2; }
+      .risk-card.medium { background: #fffbeb; }
+      .supplier-card { background: #f8fafc; border-color: #e2e8f0; }
+      .reg-status, .priority-badge, .risk-severity, .nadcap-required, .doc-required-badge {
+        border: 1px solid currentColor;
+      }
+      * { color: #1a1a1a !important; }
+      .reg-status.required, .priority-badge.critical, .risk-severity.high, .nadcap-required.yes, .doc-required-badge.required { color: #dc2626 !important; }
+      .reg-status.recommended, .priority-badge.high, .risk-severity.medium, .doc-required-badge.conditional { color: #d97706 !important; }
+      .priority-badge.medium, .risk-severity.low { color: #0891b2 !important; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .checkbox-group { grid-template-columns: repeat(2, 1fr); }
+      .supplier-cols { grid-template-columns: 1fr; }
+      header { padding: 24px 0; }
+      .logo { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Clear<span>Path</span></div>
+      <div class="tagline">Aerospace Compliance Navigator</div>
+      <div class="badge">Built for Jiga</div>
+    </header>
+
+    <div id="form-section">
+      <div class="form-card">
+        <h2>Part Characteristics</h2>
+        <form id="analysis-form">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="description">Part Description</label>
+              <textarea id="description" placeholder="e.g., Titanium bracket for satellite bus structural frame, requires precision machining to ±0.001&quot; tolerances"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="material">Material</label>
+              <select id="material">
+                <option value="">Select material...</option>
+                <option value="Titanium">Titanium</option>
+                <option value="Aluminum">Aluminum</option>
+                <option value="Inconel / Nickel Alloy">Inconel / Nickel Alloy</option>
+                <option value="Stainless Steel">Stainless Steel</option>
+                <option value="Carbon Fiber Composite">Carbon Fiber Composite</option>
+                <option value="High-Strength Steel">High-Strength Steel</option>
+                <option value="Copper / Beryllium Copper">Copper / Beryllium Copper</option>
+                <option value="Magnesium">Magnesium</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="materialDetail">Alloy / Grade</label>
+              <input type="text" id="materialDetail" placeholder="e.g., Ti-6Al-4V, 7075-T6, Inconel 718">
+            </div>
+
+            <div class="form-group">
+              <label for="application">Application Type</label>
+              <select id="application">
+                <option value="">Select application...</option>
+                <option value="Structural">Structural</option>
+                <option value="Avionics / Electronics">Avionics / Electronics</option>
+                <option value="Propulsion">Propulsion</option>
+                <option value="Landing Gear">Landing Gear</option>
+                <option value="Interior / Cabin">Interior / Cabin</option>
+                <option value="Hydraulic / Pneumatic">Hydraulic / Pneumatic</option>
+                <option value="Fasteners / Hardware">Fasteners / Hardware</option>
+                <option value="Thermal Protection">Thermal Protection</option>
+                <option value="Fuel System">Fuel System</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="platform">End-Use Platform</label>
+              <select id="platform">
+                <option value="">Select platform...</option>
+                <option value="Commercial Aircraft (FAA)">Commercial Aircraft (FAA)</option>
+                <option value="Commercial Aircraft (EASA)">Commercial Aircraft (EASA)</option>
+                <option value="Military / Defense">Military / Defense</option>
+                <option value="Space / Launch Vehicle">Space / Launch Vehicle</option>
+                <option value="UAV / Drone">UAV / Drone</option>
+                <option value="Rotorcraft">Rotorcraft</option>
+                <option value="Business Aviation">Business Aviation</option>
+                <option value="Satellite">Satellite</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="destinationCountry">Destination Country</label>
+              <select id="destinationCountry">
+                <option value="">Select country...</option>
+                <option value="United States">United States</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="Germany">Germany</option>
+                <option value="France">France</option>
+                <option value="Canada">Canada</option>
+                <option value="Japan">Japan</option>
+                <option value="Australia">Australia</option>
+                <option value="Israel">Israel</option>
+                <option value="South Korea">South Korea</option>
+                <option value="India">India</option>
+                <option value="Italy">Italy</option>
+                <option value="Spain">Spain</option>
+                <option value="Brazil">Brazil</option>
+                <option value="Singapore">Singapore</option>
+                <option value="UAE">UAE</option>
+                <option value="Saudi Arabia">Saudi Arabia</option>
+                <option value="Turkey">Turkey</option>
+                <option value="Sweden">Sweden</option>
+                <option value="Norway">Norway</option>
+                <option value="Denmark">Denmark</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Defense / ITAR</label>
+              <div class="toggle-wrapper" id="itarToggle">
+                <div class="toggle"></div>
+                <span class="toggle-label">This part is for a defense program or contains controlled technology</span>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label>Manufacturing Processes</label>
+              <div class="checkbox-group">
+                <label class="checkbox-item"><input type="checkbox" value="CNC Machining"> CNC Machining</label>
+                <label class="checkbox-item"><input type="checkbox" value="Sheet Metal"> Sheet Metal</label>
+                <label class="checkbox-item"><input type="checkbox" value="Casting"> Casting</label>
+                <label class="checkbox-item"><input type="checkbox" value="Forging"> Forging</label>
+                <label class="checkbox-item"><input type="checkbox" value="Welding"> Welding</label>
+                <label class="checkbox-item"><input type="checkbox" value="Heat Treatment"> Heat Treatment</label>
+                <label class="checkbox-item"><input type="checkbox" value="Surface Treatment / Coating"> Surface Treatment / Coating</label>
+                <label class="checkbox-item"><input type="checkbox" value="NDT / Inspection"> NDT / Inspection</label>
+                <label class="checkbox-item"><input type="checkbox" value="Additive Manufacturing"> Additive Manufacturing</label>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">Analyze Compliance</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="loading-bar"><div class="loading-bar-inner"></div></div>
+      <div class="loading-text">Mapping regulatory requirements...</div>
+    </div>
+
+    <div class="error-box" id="error"></div>
+
+    <div id="report">
+      <div class="report-actions">
+        <button class="btn-accent" onclick="window.print()">Export PDF</button>
+        <button class="btn-outline" onclick="newAnalysis()">New Analysis</button>
+      </div>
+
+      <div class="summary-card" id="summary"></div>
+
+      <div class="report-section">
+        <h3>Regulatory Stack</h3>
+        <div class="reg-grid" id="regStack"></div>
+      </div>
+
+      <div class="report-section">
+        <h3>NADCAP Special Processes</h3>
+        <table class="nadcap-table" id="nadcapTable">
+          <thead>
+            <tr>
+              <th>Process</th>
+              <th>Required</th>
+              <th>Reason</th>
+              <th>Supplier Availability</th>
+            </tr>
+          </thead>
+          <tbody id="nadcapBody"></tbody>
+        </table>
+      </div>
+
+      <div class="report-section">
+        <h3>Export Controls</h3>
+        <div id="exportControls"></div>
+      </div>
+
+      <div class="report-section">
+        <h3>Compliance Checklist</h3>
+        <table class="checklist-table" id="checklistTable">
+          <thead>
+            <tr>
+              <th style="width:30px"></th>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Priority</th>
+            </tr>
+          </thead>
+          <tbody id="checklistBody"></tbody>
+        </table>
+      </div>
+
+      <div class="report-section">
+        <h3>Risk Flags</h3>
+        <div id="riskFlags"></div>
+      </div>
+
+      <div class="report-section">
+        <h3>Documentation Package</h3>
+        <ul class="doc-list" id="docPackage"></ul>
+      </div>
+
+      <div class="report-section">
+        <h3>Supplier Qualification</h3>
+        <div id="supplierQual"></div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-text">ClearPath Aerospace Compliance Navigator &middot; Built by <a href="https://romanmartins.com" target="_blank">Roman Martins</a></div>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById('analysis-form');
+    const loading = document.getElementById('loading');
+    const errorBox = document.getElementById('error');
+    const report = document.getElementById('report');
+    const formSection = document.getElementById('form-section');
+    const submitBtn = document.getElementById('submitBtn');
+    const itarToggle = document.getElementById('itarToggle');
+    let itarFlag = false;
+
+    itarToggle.addEventListener('click', () => {
+      itarFlag = !itarFlag;
+      itarToggle.classList.toggle('active', itarFlag);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.remove('visible');
+      report.classList.remove('visible');
+
+      const processes = Array.from(
+        document.querySelectorAll('.checkbox-group input:checked')
+      ).map(cb => cb.value);
+
+      const payload = {
+        description: document.getElementById('description').value,
+        material: document.getElementById('material').value,
+        materialDetail: document.getElementById('materialDetail').value,
+        application: document.getElementById('application').value,
+        platform: document.getElementById('platform').value,
+        destinationCountry: document.getElementById('destinationCountry').value,
+        itarFlag,
+        processes,
+      };
+
+      if (!payload.description && !payload.material) {
+        showError('Please provide at least a part description or select a material.');
+        return;
+      }
+
+      formSection.style.display = 'none';
+      loading.classList.add('visible');
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Analysis failed.');
+        }
+
+        renderReport(data);
+      } catch (err) {
+        showError(err.message || 'Something went wrong. Please try again.');
+        formSection.style.display = 'block';
+      } finally {
+        loading.classList.remove('visible');
+        submitBtn.disabled = false;
+      }
+    });
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add('visible');
+    }
+
+    function newAnalysis() {
+      report.classList.remove('visible');
+      formSection.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderReport(data) {
+      // Summary
+      document.getElementById('summary').textContent = data.summary || 'Compliance analysis complete.';
+
+      // Regulatory Stack
+      const regStack = document.getElementById('regStack');
+      regStack.innerHTML = '';
+      (data.regulatoryStack || []).forEach(reg => {
+        const card = document.createElement('div');
+        card.className = 'reg-card';
+        card.addEventListener('click', () => card.classList.toggle('expanded'));
+
+        const reqsHtml = (reg.requirements || [])
+          .map(r => `<li>${esc(r)}</li>`).join('');
+
+        card.innerHTML = `
+          <div class="reg-header">
+            <span class="reg-name">${esc(reg.regulation)}</span>
+            <span class="reg-status ${(reg.status || '').replace(/\s/g, '-')}">${esc(reg.status || (reg.applies ? 'required' : 'not-applicable'))}</span>
+          </div>
+          <div class="reg-reason">${esc(reg.reason)}</div>
+          <ul class="reg-requirements">${reqsHtml}</ul>
+        `;
+        regStack.appendChild(card);
+      });
+
+      // NADCAP
+      const nadcapBody = document.getElementById('nadcapBody');
+      nadcapBody.innerHTML = '';
+      (data.nadcapProcesses || []).forEach(np => {
+        const pct = parseInt(np.supplierAvailability) || 0;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="color:var(--text);font-weight:500">${esc(np.process)}</td>
+          <td><span class="nadcap-required ${np.required ? 'yes' : 'no'}">${np.required ? 'Required' : 'N/A'}</span></td>
+          <td>${esc(np.reason)}</td>
+          <td>
+            <div class="availability-bar">
+              <div class="availability-track"><div class="availability-fill" style="width:${Math.min(pct, 100)}%"></div></div>
+              <span class="availability-pct">${esc(np.supplierAvailability)}</span>
+            </div>
+          </td>
+        `;
+        nadcapBody.appendChild(tr);
+      });
+
+      // Export Controls
+      const ec = data.exportControls || {};
+      const ecDiv = document.getElementById('exportControls');
+      const classLower = (ec.classification || '').toLowerCase().replace(/[\s\/]/g, '-');
+      const badgeClass = classLower.includes('itar') ? 'itar' :
+        classLower.includes('eccn') ? 'ear-eccn' :
+        classLower.includes('ear99') ? 'ear99' : 'undetermined';
+
+      const restrictionsHtml = (ec.restrictions || [])
+        .map(r => `<li>${esc(r)}</li>`).join('');
+
+      ecDiv.innerHTML = `
+        <span class="export-badge ${badgeClass}">${esc(ec.classification || 'Undetermined')}</span>
+        <p class="export-details">${esc(ec.details || '')}</p>
+        <ul class="restrictions-list">${restrictionsHtml}</ul>
+      `;
+
+      // Checklist
+      const checklistBody = document.getElementById('checklistBody');
+      checklistBody.innerHTML = '';
+      const sorted = (data.complianceChecklist || []).sort((a, b) => {
+        const order = { critical: 0, high: 1, medium: 2 };
+        return (order[a.priority] ?? 3) - (order[b.priority] ?? 3);
+      });
+      sorted.forEach((item, i) => {
+        const tr = document.createElement('tr');
+        const storageKey = `cl-${i}`;
+        const checked = sessionStorage.getItem(storageKey) === '1' ? 'checked' : '';
+        tr.innerHTML = `
+          <td><input type="checkbox" ${checked} onchange="sessionStorage.setItem('${storageKey}', this.checked?'1':'0')"></td>
+          <td>
+            <div style="color:var(--text);font-weight:500;margin-bottom:2px">${esc(item.item)}</div>
+            <div style="font-size:12px">${esc(item.details || '')}</div>
+          </td>
+          <td><span class="category-tag">${esc(item.category)}</span></td>
+          <td><span class="priority-badge ${item.priority}">${esc(item.priority)}</span></td>
+        `;
+        checklistBody.appendChild(tr);
+      });
+
+      // Risk Flags
+      const riskDiv = document.getElementById('riskFlags');
+      riskDiv.innerHTML = '';
+      (data.riskFlags || []).forEach(rf => {
+        const card = document.createElement('div');
+        card.className = `risk-card ${rf.severity}`;
+        card.innerHTML = `
+          <div class="risk-title">
+            ${esc(rf.risk)}
+            <span class="risk-severity ${rf.severity}">${esc(rf.severity)}</span>
+          </div>
+          <div class="risk-detail">${esc(rf.detail)}</div>
+          <div class="risk-mitigation">${esc(rf.mitigation)}</div>
+        `;
+        riskDiv.appendChild(card);
+      });
+
+      // Documentation Package
+      const docList = document.getElementById('docPackage');
+      docList.innerHTML = '';
+      (data.documentationPackage || []).forEach(doc => {
+        const li = document.createElement('li');
+        li.className = 'doc-item';
+        li.innerHTML = `
+          <span class="doc-required-badge ${doc.required ? 'required' : 'conditional'}">${doc.required ? 'Required' : 'Conditional'}</span>
+          <div>
+            <div class="doc-name">${esc(doc.document)}</div>
+            <div class="doc-desc">${esc(doc.description)}</div>
+          </div>
+        `;
+        docList.appendChild(li);
+      });
+
+      // Supplier Qualification
+      const sq = data.supplierQualification || {};
+      const sqDiv = document.getElementById('supplierQual');
+      const reqsHtml = (sq.keyRequirements || []).map(r => `<li>${esc(r)}</li>`).join('');
+      const bottlenecksHtml = (sq.bottlenecks || []).map(b => `<li>${esc(b)}</li>`).join('');
+      sqDiv.innerHTML = `
+        <div class="supplier-card">
+          <div class="supplier-timeline">
+            ${esc(sq.estimatedTimeline || 'TBD')}
+            <span>Estimated supplier qualification timeline</span>
+          </div>
+          <div class="supplier-cols">
+            <div class="supplier-reqs">
+              <h4>Key Requirements</h4>
+              <ul>${reqsHtml}</ul>
+            </div>
+            <div class="supplier-bottlenecks">
+              <h4>Potential Bottlenecks</h4>
+              <ul>${bottlenecksHtml}</ul>
+            </div>
+          </div>
+        </div>
+      `;
+
+      report.classList.add('visible');
+      report.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function esc(str) {
+      if (!str) return '';
+      const d = document.createElement('div');
+      d.textContent = String(str);
+      return d.innerHTML;
+    }
+  </script>
+</body>
+</html>
